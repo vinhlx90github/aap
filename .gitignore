@@ -1,0 +1,65 @@
+# Recommended .gitignore cho AAP project
+cat > .gitignore << 'EOF'
+# Ansible
+*.retry
+.ansible/
+ansible.log
+logs/
+
+# SSH Keys và Certificates
+ssh-keys/
+*.key
+*.pem
+*.crt
+*.csr
+
+# VM Images
+vm-images/*.qcow2
+vm-images/*.iso
+
+# Cloud-init ISOs
+cloud-init/*.iso
+
+# Backup files
+backup/
+*.backup
+
+# Vault passwords
+.vault_pass*
+vault_password
+
+# Temporary files
+tmp/
+.tmp/
+*.tmp
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Editor files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Terraform (nếu dùng)
+*.tfstate
+*.tfstate.backup
+.terraform/
+
+# Local environment
+.env
+local_settings.yml
+
+# VM và disk files
+*.qcow2
+*.img
+*.vmdk
+EOF
+
+# Add all files
+git add .
+git commit -m "Add .gitignore for AAP lab project"
+git push
