@@ -63,3 +63,7 @@ EOF
 git add .
 git commit -m "Add .gitignore for AAP lab project"
 git push
+#Ansible-navigator
+*-artifact-*
+ansible-navigator.log
+.gitignore

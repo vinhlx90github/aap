@@ -1,0 +1,71 @@
+---
+- name: Deploy a web application
+  hosts: webservers
+  become: true
+  tasks:
+    - name: Install the webserver
+      ansible.builtin.dnf:
+        name: "{{ web_package }}"
+
+    - name: Deploy web content
+      ansible.builtin.template:
+        src: templates/index.html.j2
+        dest: "{{ web_dest }}"
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Start the webserver
+      ansible.builtin.service:
+        name: "{{ web_service }}"
+        state: started
+        enabled: true
+
+    - name: Enable the service in the firewall
+      ansible.posix.firewalld:
+        service: "{{ web_fw_service }}"
+        state: enabled
+        permanent: true
+        immediate: true
+
+- name: Deploy database servers
+  hosts: dbservers
+  become: true
+    #  vars:
+    #    service: mariadb
+    #    fw_service: mysql
+    #    package:
+    #      - mariadb-server
+  tasks:
+    - name: Install the database server
+      ansible.builtin.dnf:
+        name: "{{ db_package }}"
+
+    - name: Start the database server
+      ansible.builtin.service:
+        name: "{{ db_service }}"
+        state: started
+        enabled: true
+
+    - name: Enable the service in the firewall
+      ansible.posix.firewalld:
+        service: "{{ db_fw_service }}"
+        state: enabled
+        permanent: true
+        immediate: true
+
+- name: Test web application
+  hosts: webservers
+  tasks:
+    - name: Web application test
+      block:
+        - name: Check web application
+          ansible.builtin.uri:
+            url: http://{{ item }}
+          loop: "{{ groups['webservers'] }}"
+
+      rescue:
+        - name: Restart web server
+          ansible.builtin.service:
+            name: "{{ web_service }}"
+            state: restarted
